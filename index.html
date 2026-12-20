@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DraftSky — LoL Macro Scouting &amp; Draft Manager</title>
+    <meta name="description"
+          content="Unofficial coaching tool for League of Legends draft management, opponent scouting, pick/ban recommendations and macro planning. Sample data only.">
+    <style>
+        :root {
+            --bg: #0b1220;
+            --bg2: #0f1a2e;
+            --panel: #131f36;
+            --panel2: #182741;
+            --line: #26395c;
+            --text: #e8eefc;
+            --muted: #9db0d3;
+            --accent: #38bdf8;
+            --accent2: #818cf8;
+            --blue: #3b82f6;
+            --red: #f43f5e;
+            --green: #34d399;
+            --amber: #fbbf24;
+            --radius: 14px;
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(160deg, var(--bg), var(--bg2) 55%, #101a33);
+            color: var(--text);
+            min-height: 100vh
+        }
+
+        a {
+            color: var(--accent)
+        }
+
+        header {
+            padding: 22px 20px 8px;
+            max-width: 1400px;
+            margin: 0 auto
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(26px, 4vw, 40px);
+            letter-spacing: 0
+        }
+
+        h1 .sky {
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent
+        }
+
+        .sub {
+            color: var(--muted);
+            margin: 6px 0 0;
+            max-width: 900px;
+            line-height: 1.5
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 10px;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            font-size: 12px;
+            color: var(--muted);
+            margin-right: 6px;
+            margin-top: 10px;
+            background: rgba(255, 255, 255, .03)
+        }
+
+        .badge.warn {
+            color: var(--amber);
+            border-color: #5c4a1e
+        }
+
+        main {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 14px 20px 40px;
+            display: grid;
+            gap: 16px
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, .25)
+        }
+
+        .panel h2 {
+            margin: 0 0 4px;
+            font-size: 19px
+        }
+
+        .panel h3 {
+            margin: 14px 0 8px;
+            font-size: 15px;
+            color: var(--accent)
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 12px;
+            line-height: 1.5
+        }
+
+        .grid2 {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 16px
+        }
+
+        .grid-main {
+            display: grid;
+            grid-template-columns:1.55fr 1fr;
+            gap: 16px;
+            align-items: start
+        }
+
+        @media (max-width: 980px) {
+            .grid2, .grid-main {
+                grid-template-columns:1fr
+            }
+        }
+
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center
+        }
+
+        label {
+            font-size: 13px;
+            color: var(--muted)
+        }
+
+        input, select, textarea {
+            background: var(--bg2);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 8px 10px;
+            font-size: 14px
+        }
+
+        input[type=text] {
+            min-width: 150px
+        }
+
+        button {
+            background: var(--panel2);
+            color: var(--text);
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 8px 13px;
+            font-size: 14px;
+            cursor: pointer
+        }
+
+        button:hover {
+            border-color: var(--accent)
+        }
+
+        button.primary {
+            background: linear-gradient(90deg, #0369a1, #4338ca);
+            border-color: transparent;
+            font-weight: 600
+        }
+
+        button.danger:hover {
+            border-color: var(--red);
+            color: #fda4af
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed
+        }
+
+        .switch {
+            display: inline-flex;
+            gap: 7px;
+            align-items: center;
+            cursor: pointer;
+            color: var(--text);
+            font-size: 14px
+        }
+
+        .switch input {
+            accent-color: var(--accent);
+            width: 17px;
+            height: 17px
+        }
+
+        #status {
+            font-size: 13px;
+            color: var(--green);
+            min-height: 18px
+        }
+
+        /* Draft board */
+        .turnbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--bg2);
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 11px 14px;
+            margin-bottom: 12px
+        }
+
+        #turnLabel {
+            font-size: 17px;
+            font-weight: 700
+        }
+
+        .progress {
+            height: 8px;
+            background: #0a1428;
+            border-radius: 99px;
+            overflow: hidden;
+            flex: 1;
+            min-width: 140px
+        }
+
+        .progress > div {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent), var(--accent2));
+            width: 0;
+            transition: width .25s
+        }
+
+        .insight {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+            margin: 0 0 12px
+        }
+
+        .insight > div {
+            background: var(--bg2);
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 10px 12px;
+            font-size: 13px;
+            line-height: 1.5
+        }
+
+        .insight b {
+            color: var(--accent)
+        }
+
+        .strength {
+            height: 14px;
+            border-radius: 99px;
+            overflow: hidden;
+            background: #7f1d2d;
+            display: flex;
+            margin: 6px 0 4px
+        }
+
+        .strength > div {
+            background: linear-gradient(90deg, #2563eb, #38bdf8);
+            height: 100%;
+            transition: width .3s
+        }
+
+        .teams {
+            display: grid;
+            grid-template-columns:1fr 1fr;
+            gap: 14px
+        }
+
+        @media (max-width: 640px) {
+            .teams {
+                grid-template-columns:1fr
+            }
+        }
+
+        .team {
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, .015)
+        }
+
+        .team.blue {
+            border-top: 4px solid var(--blue)
+        }
+
+        .team.red {
+            border-top: 4px solid var(--red)
+        }
+
+        .team h3 {
+            margin: 0 0 10px;
+            font-size: 16px
+        }
+
+        .team.blue h3 {
+            color: #93c5fd
+        }
+
+        .team.red h3 {
+            color: #fda4af
+        }
+
+        .slotgroup {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: .12em;
+            color: var(--muted);
+            margin: 10px 0 5px
+        }
+
+        .slots {
+            display: grid;
+            grid-template-columns:repeat(5, 1fr);
+            gap: 6px
+        }
+
+        .slots.picks {
+            grid-template-columns:1fr
+        }
+
+        .slot {
+            border: 1px dashed var(--line);
+            border-radius: 9px;
+            padding: 8px 9px;
+            font-size: 13px;
+            color: var(--muted);
+            min-height: 38px;
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            align-items: center;
+            background: var(--bg2)
+        }
+
+        .slot.filled {
+            border-style: solid;
+            color: var(--text);
+            font-weight: 600
+        }
+
+        .slot.ban.filled {
+            color: #fda4af;
+            text-decoration: line-through
+        }
+
+        .slot .meta {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 400;
+            text-decoration: none
+        }
+
+        .slot.next {
+            outline: 2px solid var(--amber);
+            outline-offset: 1px
+        }
+
+        /* Champion pool */
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px
+        }
+
+        .filters input[type=search] {
+            flex: 1;
+            min-width: 170px
+        }
+
+        .chip {
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 13px
+        }
+
+        .chip.active {
+            background: var(--accent);
+            color: #06283d;
+            border-color: transparent;
+            font-weight: 700
+        }
+
+        .pool {
+            display: grid;
+            grid-template-columns:repeat(auto-fill, minmax(128px, 1fr));
+            gap: 8px;
+            max-height: 430px;
+            overflow: auto;
+            padding-right: 2px
+        }
+
+        .champ {
+            text-align: left;
+            padding: 9px 10px;
+            border-radius: 11px;
+            line-height: 1.3
+        }
+
+        .champ b {
+            display: block;
+            font-size: 14px
+        }
+
+        .champ span {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        .champ:hover:not(:disabled) {
+            border-color: var(--accent);
+            transform: translateY(-1px)
+        }
+
+        .champ.unavailable {
+            opacity: .38;
+            text-decoration: line-through
+        }
+
+        .champ .why {
+            display: block;
+            color: var(--amber);
+            font-size: 10px;
+            text-decoration: none
+        }
+
+        /* Bars / charts */
+        .bar-row {
+            display: grid;
+            grid-template-columns:130px 1fr 46px;
+            gap: 9px;
+            align-items: center;
+            font-size: 13px;
+            margin: 6px 0
+        }
+
+        .bar {
+            height: 12px;
+            background: #0a1428;
+            border-radius: 99px;
+            overflow: hidden
+        }
+
+        .bar > div {
+            height: 100%;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--accent), var(--accent2))
+        }
+
+        .bar.red > div {
+            background: linear-gradient(90deg, #fb7185, #f43f5e)
+        }
+
+        .bar.green > div {
+            background: linear-gradient(90deg, #34d399, #059669)
+        }
+
+        .bar.amber > div {
+            background: linear-gradient(90deg, #fbbf24, #f59e0b)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px
+        }
+
+        th, td {
+            padding: 7px 8px;
+            border-bottom: 1px solid var(--line);
+            text-align: left
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: .06em
+        }
+
+        .rec {
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 10px 12px;
+            margin: 8px 0;
+            background: var(--bg2)
+        }
+
+        .rec b {
+            font-size: 15px
+        }
+
+        .rec .score {
+            float: right;
+            color: var(--accent);
+            font-weight: 700
+        }
+
+        .rec p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.5
+        }
+
+        .rec button {
+            margin-top: 8px;
+            padding: 5px 11px;
+            font-size: 13px
+        }
+
+        .kpi {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(120px, 1fr));
+            gap: 9px;
+            margin: 10px 0
+        }
+
+        .kpi div {
+            background: var(--bg2);
+            border: 1px solid var(--line);
+            border-radius: 11px;
+            padding: 10px;
+            text-align: center
+        }
+
+        .kpi b {
+            display: block;
+            font-size: 21px
+        }
+
+        .kpi span {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .07em
+        }
+
+        .check {
+            display: flex;
+            gap: 9px;
+            align-items: flex-start;
+            padding: 7px 0;
+            border-bottom: 1px solid rgba(38, 57, 92, .55);
+            font-size: 14px;
+            line-height: 1.45
+        }
+
+        .check input {
+            margin-top: 3px;
+            accent-color: var(--green);
+            width: 16px;
+            height: 16px
+        }
+
+        .check .time {
+            color: var(--amber);
+            font-weight: 700;
+            white-space: nowrap
+        }
+
+        .check.done span {
+            text-decoration: line-through;
+            color: var(--muted)
+        }
+
+        ul.tight {
+            margin: 6px 0;
+            padding-left: 19px;
+            line-height: 1.6;
+            font-size: 14px
+        }
+
+        .history {
+            font-size: 13px;
+            color: var(--muted);
+            line-height: 1.7
+        }
+
+        footer {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 34px;
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 74px;
+            font-family: ui-monospace, Menlo, Consolas, monospace;
+            font-size: 12px
+        }
+
+        details summary {
+            cursor: pointer;
+            color: var(--accent);
+            font-size: 14px;
+            margin: 8px 0
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Draft<span class="sky">Sky</span> — Macro Scouting &amp; Draft Manager</h1>
+    <p class="sub">A coach's board for League of Legends series play: run the full pick/ban phase (including Fearless
+        Draft), scout opponent tendencies, get explained ban/pick recommendations, and turn the finished draft into a
+        macro game plan.</p>
+    <span class="badge warn">Sample / synthetic scouting data — not real match data</span>
+    <span class="badge">Unofficial fan-made coaching tool</span>
+    <span class="badge">Works offline · no accounts · data stays in your browser</span>
+</header>
+
+<main>
+    <!-- ============ SERIES + DRAFT ============ -->
+    <section class="panel" aria-label="Draft board">
+        <h2>1 · Draft Board &amp; Series Tracker</h2>
+        <p class="hint">Standard 20-step draft order (Ban ×6 → Pick ×6 → Ban ×4 → Pick ×4). Click a champion in the pool
+            to assign it to the highlighted slot. In Fearless mode, champions <em>picked</em> in earlier games of the
+            series are locked for both teams.</p>
+        <div class="row" style="margin-bottom:12px">
+            <label>Blue team <input type="text" id="blueName" value="Our Team"></label>
+            <label>Red team <input type="text" id="redName" value="Opponent"></label>
+            <label>We coach
+                <select id="coachSide">
+                    <option value="blue">Blue side</option>
+                    <option value="red">Red side</option>
+                </select>
+            </label>
+            <label>Format
+                <select id="format">
+                    <option value="3">Best of 3</option>
+                    <option value="5">Best of 5</option>
+                    <option value="1">Single game</option>
+                </select>
+            </label>
+            <label class="switch"><input type="checkbox" id="fearless" checked> Fearless Draft</label>
+        </div>
+        <div class="turnbar">
+            <div id="turnLabel">—</div>
+            <div class="progress" aria-hidden="true">
+                <div id="progressFill"></div>
+            </div>
+            <div id="seriesLabel" style="font-weight:700">Game 1 · 0 – 0</div>
+        </div>
+        <div class="insight" id="insightBar" aria-label="Draft insights"></div>
+        <div class="teams">
+            <div class="team blue"><h3 id="blueTitle">Blue</h3>
+                <div id="blueBoard"></div>
+            </div>
+            <div class="team red"><h3 id="redTitle">Red</h3>
+                <div id="redBoard"></div>
+            </div>
+        </div>
+        <div class="row" style="margin-top:13px">
+            <button id="undoBtn">↩ Undo last</button>
+            <button id="resetGameBtn">Reset this game</button>
+            <button id="blueWinBtn" class="primary">Record game: Blue wins → next game</button>
+            <button id="redWinBtn" class="primary">Record game: Red wins → next game</button>
+            <button id="resetSeriesBtn" class="danger">Reset whole series</button>
+        </div>
+        <div id="history" class="history" style="margin-top:10px"></div>
+        <div id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="grid-main">
+        <!-- ============ CHAMPION POOL ============ -->
+        <section class="panel" aria-label="Champion pool">
+            <h2>Champion Pool</h2>
+            <p class="hint">Search by name or tag (try “engage”, “scaling”, “poke”). Greyed-out champions are already
+                picked, banned, or Fearless-locked.</p>
+            <div class="filters">
+                <input type="search" id="search" placeholder="Search champion or tag…" aria-label="Search champions">
+                <span id="roleFilters" class="row"></span>
+            </div>
+            <div class="pool" id="pool"></div>
+        </section>
+
+        <!-- ============ RECOMMENDATIONS ============ -->
+        <section class="panel" aria-label="Recommendations">
+            <h2>2 · Recommendation Engine</h2>
+            <p class="hint">Scored from the scouted opponent's tendencies plus synergy/counter tags in the champion
+                dataset. Every suggestion explains itself — no black box.</p>
+            <h3 id="banRecTitle">Suggested bans (vs scouted opponent)</h3>
+            <div id="banRecs"></div>
+            <h3 id="pickRecTitle">Suggested picks (for our team)</h3>
+            <div id="pickRecs"></div>
+        </section>
+    </div>
+
+    <!-- ============ SCOUTING ============ -->
+    <section class="panel" aria-label="Opponent scouting">
+        <h2>3 · Opponent Scouting <span style="color:var(--amber);font-size:13px">(sample data)</span></h2>
+        <p class="hint">Seeded synthetic profiles for demonstration. In a real deployment these numbers would come from
+            the team's own VOD/stat tracking. Pick a sample opponent — recommendations and the macro plan react
+            immediately.</p>
+        <div class="row">
+            <label>Scouted opponent
+                <select id="opponentSelect"></select>
+            </label>
+            <span id="oppNote" style="color:var(--muted);font-size:13px"></span>
+        </div>
+        <div class="kpi" id="oppKpis"></div>
+        <div class="grid2">
+            <div>
+                <h3>Side &amp; tempo profile</h3>
+                <div id="tempoChart"></div>
+                <h3>Objective priorities (first-take %)</h3>
+                <div id="objChart"></div>
+            </div>
+            <div>
+                <h3>Composition profile (how often their comp is built around…)</h3>
+                <div id="compChart"></div>
+                <h3>Coach notes</h3>
+                <ul class="tight" id="oppNotes"></ul>
+            </div>
+        </div>
+        <h3>Champion pool tendencies (sample)</h3>
+        <div style="overflow:auto">
+            <table id="tendTable">
+                <thead>
+                <tr>
+                    <th>Champion</th>
+                    <th>Role</th>
+                    <th>Pick rate</th>
+                    <th>Ban rate vs them</th>
+                    <th>Win rate</th>
+                    <th>Read</th>
+                </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ============ MACRO PLAN ============ -->
+    <section class="panel" aria-label="Macro plan">
+        <h2>4 · Macro Plan Generator</h2>
+        <p class="hint">Generated from both drafted compositions (power curves, tags, lane matchups) and the scouted
+            opponent's habits. Works mid-draft too — it sharpens as picks come in. Objective times are generic reference
+            points; verify against the current patch before a match.</p>
+        <div class="row">
+            <button id="macroBtn" class="primary">Generate / refresh macro plan</button>
+            <button id="briefBtn">Download coach brief (.txt)</button>
+            <span id="macroMeta" style="color:var(--muted);font-size:13px"></span></div>
+        <div id="macroOut" style="margin-top:8px"></div>
+    </section>
+
+    <!-- ============ SAVE / LOAD ============ -->
+    <section class="panel" aria-label="Save and load">
+        <h2>5 · Save, Export &amp; Import</h2>
+        <p class="hint">State auto-saves to this browser (localStorage) on every change. Export a JSON file to share a
+            draft with staff or archive a series; import it back any time.</p>
+        <div class="row">
+            <button id="saveBtn" class="primary">Save now</button>
+            <button id="loadBtn">Reload saved state</button>
+            <button id="exportBtn">Export JSON file</button>
+            <label>Import JSON <input type="file" id="importFile" accept=".json,application/json"></label>
+            <button id="clearBtn" class="danger">Clear saved data</button>
+        </div>
+        <details>
+            <summary>Or paste / copy JSON manually</summary>
+            <textarea id="jsonBox" aria-label="Draft JSON import and export"
+                      placeholder="Exported draft JSON appears here; paste JSON here and press Import from text."></textarea>
+            <div class="row" style="margin-top:8px">
+                <button id="exportTextBtn">Show JSON in box</button>
+                <button id="importTextBtn">Import from box</button>
+            </div>
+        </details>
+    </section>
+</main>
+
+<footer>
+    DraftSky is an unofficial, original coaching tool built for a hackathon entry. It is not affiliated with or endorsed
+    by Riot Games, Cloud9, or JetBrains. League of Legends champion names are used as plain text for identification
+    only; no game artwork, logos, or assets are included. All scouting numbers shown are synthetic sample data.
+</footer>
+
+<script>
+    "use strict";
+    /* ================= DATA =================
+   Champion dataset: name, roles, tags, damage type, early/late power (1-10).
+   Tags drive synergy/counter scoring. Original data, names as text only. */
+    const CHAMPS = [
+        // name, roles, tags, dmg, early, late
+        ["Aatrox", ["Top"], ["dive", "teamfight", "sustain"], "AD", 7, 6],
+        ["Renekton", ["Top"], ["early", "dive", "lane-bully"], "AD", 9, 4],
+        ["Camille", ["Top"], ["split", "pick", "scaling"], "AD", 5, 9],
+        ["Jax", ["Top", "Jungle"], ["split", "scaling", "duelist"], "AD", 5, 10],
+        ["K'Sante", ["Top"], ["frontline", "teamfight", "peel"], "AD", 6, 7],
+        ["Rumble", ["Top", "Mid"], ["early", "teamfight", "poke"], "AP", 9, 5],
+        ["Gnar", ["Top"], ["teamfight", "frontline", "poke"], "AD", 6, 7],
+        ["Fiora", ["Top"], ["split", "duelist", "scaling"], "AD", 6, 9],
+        ["Sejuani", ["Jungle"], ["engage", "frontline", "peel"], "AP", 6, 7],
+        ["Vi", ["Jungle"], ["engage", "pick", "dive"], "AD", 7, 6],
+        ["Lee Sin", ["Jungle"], ["early", "pick", "roam"], "AD", 9, 4],
+        ["Xin Zhao", ["Jungle"], ["early", "dive", "duelist"], "AD", 8, 5],
+        ["Kindred", ["Jungle"], ["scaling", "duelist", "protect"], "AD", 6, 9],
+        ["Bel'Veth", ["Jungle"], ["scaling", "duelist", "split"], "AD", 5, 10],
+        ["Maokai", ["Jungle", "Support"], ["engage", "peel", "frontline"], "AP", 6, 7],
+        ["Nocturne", ["Jungle"], ["dive", "pick", "roam"], "AD", 7, 6],
+        ["Ahri", ["Mid"], ["pick", "roam", "waveclear"], "AP", 7, 7],
+        ["Orianna", ["Mid"], ["teamfight", "waveclear", "scaling", "protect"], "AP", 5, 9],
+        ["Sylas", ["Mid"], ["dive", "sustain", "duelist"], "AP", 6, 8],
+        ["Azir", ["Mid"], ["scaling", "waveclear", "peel"], "AP", 4, 10],
+        ["Taliyah", ["Mid", "Jungle"], ["roam", "waveclear", "pick"], "AP", 7, 7],
+        ["Akali", ["Mid", "Top"], ["dive", "pick", "duelist"], "AP", 5, 8],
+        ["Viktor", ["Mid"], ["scaling", "waveclear", "poke"], "AP", 5, 9],
+        ["Syndra", ["Mid"], ["pick", "lane-bully", "scaling"], "AP", 8, 7],
+        ["Ashe", ["ADC", "Support"], ["pick", "poke", "utility"], "AD", 7, 7],
+        ["Varus", ["ADC"], ["poke", "pick", "lane-bully"], "AD", 8, 6],
+        ["Kai'Sa", ["ADC"], ["dive", "scaling", "duelist"], "AD", 5, 9],
+        ["Jinx", ["ADC"], ["scaling", "teamfight", "waveclear"], "AD", 4, 10],
+        ["Ezreal", ["ADC"], ["poke", "scaling", "safe"], "AD", 5, 8],
+        ["Lucian", ["ADC"], ["early", "lane-bully", "dive"], "AD", 9, 5],
+        ["Zeri", ["ADC"], ["scaling", "teamfight", "safe"], "AD", 4, 9],
+        ["Caitlyn", ["ADC"], ["lane-bully", "poke", "siege"], "AD", 9, 6],
+        ["Nautilus", ["Support"], ["engage", "pick", "frontline"], "AP", 8, 5],
+        ["Lulu", ["Support"], ["protect", "peel", "utility"], "AP", 6, 8],
+        ["Rakan", ["Support"], ["engage", "teamfight", "roam"], "AP", 6, 8],
+        ["Renata Glasc", ["Support"], ["peel", "utility", "anti-dive"], "AP", 6, 8],
+        ["Karma", ["Support", "Mid"], ["poke", "protect", "lane-bully"], "AP", 8, 6],
+        ["Leona", ["Support"], ["engage", "frontline", "lane-bully"], "AP", 9, 5],
+        ["Thresh", ["Support"], ["pick", "peel", "utility"], "AD", 7, 7],
+        ["Milio", ["Support"], ["protect", "peel", "scaling"], "AP", 5, 9],
+        ["Poppy", ["Top", "Jungle", "Support"], ["peel", "anti-dive", "frontline"], "AD", 7, 6],
+        ["Gragas", ["Jungle", "Top"], ["engage", "peel", "poke"], "AP", 6, 7],
+        ["Neeko", ["Mid", "Support"], ["engage", "teamfight", "pick"], "AP", 7, 7],
+        ["Senna", ["Support", "ADC"], ["scaling", "poke", "utility"], "AD", 4, 10]
+    ].map(function (r) {
+        return {name: r[0], roles: r[1], tags: r[2], dmg: r[3], early: r[4], late: r[5]};
+    });
+    const BY_NAME = {};
+    CHAMPS.forEach(function (c) {
+        BY_NAME[c.name] = c;
+    });
+    const ROLES = ["Top", "Jungle", "Mid", "ADC", "Support"];
+
+    /* Tag interactions used by the recommendation engine. */
+    const SYNERGY = { /* our tag -> tags it pairs well with on our own team */
+        "engage": ["teamfight", "dive", "scaling"], "protect": ["scaling", "duelist"],
+        "peel": ["scaling"], "poke": ["siege", "pick"], "pick": ["roam", "dive"],
+        "frontline": ["scaling", "poke"], "waveclear": ["scaling", "siege"],
+        "early": ["lane-bully", "roam"], "roam": ["pick", "early"]
+    };
+    const COUNTERS = { /* our tag -> enemy tags it answers */
+        "anti-dive": ["dive"], "peel": ["dive", "duelist"], "poke": ["frontline", "teamfight"],
+        "split": ["teamfight", "siege"], "pick": ["safe", "scaling"], "engage": ["poke", "siege"],
+        "waveclear": ["siege", "early"], "duelist": ["split"], "lane-bully": ["scaling"]
+    };
+
+    /* Seeded SYNTHETIC scouting profiles (sample data, invented for demo). */
+    const OPPONENTS = [
+        {
+            id: "sample-a", name: "Sample Opponent A — “Early Skirmishers”",
+            note: "Synthetic profile: snowball-oriented team that drafts for lanes and first objectives.",
+            bluePick: 58, blueWin: 54, redWin: 47, early: 78, late: 38,
+            objectives: {"First dragon": 71, "First Herald / grubs": 66, "First tower": 74, "Baron (first)": 44},
+            comp: {
+                "Engage / wombo": 46,
+                "Poke / siege": 18,
+                "Protect-the-carry": 12,
+                "Split-push": 24,
+                "Pick / skirmish": 63
+            },
+            notes: ["Drafts two winning lanes and plays through jungle skirmishes before 14:00.",
+                "Falls off hard if even at 25:00 — stall and trade sides instead of fighting early.",
+                "Support roams mid on first reset; ward river pixel bush at ~3:30."],
+            tendencies: [
+                ["Renekton", "Top", 42, 55, 61], ["Lee Sin", "Jungle", 38, 48, 58], ["Ahri", "Mid", 45, 40, 57],
+                ["Lucian", "ADC", 36, 44, 55], ["Nautilus", "Support", 40, 38, 56], ["Vi", "Jungle", 30, 25, 54],
+                ["Varus", "ADC", 28, 31, 52], ["Sylas", "Mid", 26, 22, 53]]
+        },
+        {
+            id: "sample-b", name: "Sample Opponent B — “Scaling Fortress”",
+            note: "Synthetic profile: late-game insurance team; gives up early objectives to scale.",
+            bluePick: 64, blueWin: 57, redWin: 45, early: 34, late: 86,
+            objectives: {"First dragon": 38, "First Herald / grubs": 41, "First tower": 35, "Baron (first)": 62},
+            comp: {
+                "Engage / wombo": 38,
+                "Poke / siege": 44,
+                "Protect-the-carry": 72,
+                "Split-push": 15,
+                "Pick / skirmish": 22
+            },
+            notes: ["Will concede first two dragons for farm; punish by stacking soul point early.",
+                "Always drafts peel for a hyper-carry — ban the enchanter or dive in layers.",
+                "Weakest window is 14:00–20:00 before item spikes; force Herald fights."],
+            tendencies: [
+                ["Azir", "Mid", 44, 52, 60], ["Jinx", "ADC", 41, 49, 62], ["Lulu", "Support", 39, 47, 59],
+                ["Sejuani", "Jungle", 35, 30, 56], ["K'Sante", "Top", 33, 28, 54], ["Orianna", "Mid", 31, 26, 55],
+                ["Milio", "Support", 27, 24, 57], ["Zeri", "ADC", 25, 21, 53]]
+        },
+        {
+            id: "sample-c", name: "Sample Opponent C — “Flex & Chaos”",
+            note: "Synthetic profile: flex picks and side-lane pressure; unpredictable draft order.",
+            bluePick: 47, blueWin: 50, redWin: 52, early: 57, late: 61,
+            objectives: {"First dragon": 52, "First Herald / grubs": 58, "First tower": 49, "Baron (first)": 55},
+            comp: {
+                "Engage / wombo": 41,
+                "Poke / siege": 33,
+                "Protect-the-carry": 20,
+                "Split-push": 58,
+                "Pick / skirmish": 49
+            },
+            notes: ["Flexes mid/top until last pick — hold a flex answer of our own.",
+                "Side-laner TPs behind on objective spawns; keep deep flank wards.",
+                "Comfort picks matter more than meta: target-ban their one-tricks."],
+            tendencies: [
+                ["Camille", "Top", 40, 46, 63], ["Akali", "Mid", 37, 51, 58], ["Kindred", "Jungle", 29, 42, 60],
+                ["Neeko", "Mid", 34, 29, 56], ["Jax", "Top", 31, 33, 57], ["Rakan", "Support", 36, 27, 55],
+                ["Kai'Sa", "ADC", 38, 35, 54], ["Taliyah", "Mid", 26, 20, 52]]
+        }
+    ];
+
+    /* ================= STATE ================= */
+    const SEQ = [
+        ["blue", "ban"], ["red", "ban"], ["blue", "ban"], ["red", "ban"], ["blue", "ban"], ["red", "ban"],
+        ["blue", "pick"], ["red", "pick"], ["red", "pick"], ["blue", "pick"], ["blue", "pick"], ["red", "pick"],
+        ["red", "ban"], ["blue", "ban"], ["red", "ban"], ["blue", "ban"],
+        ["red", "pick"], ["blue", "pick"], ["blue", "pick"], ["red", "pick"]
+    ].map(function (s, i) {
+        return {
+            team: s[0], type: s[1], step: i + 1,
+            phase: i < 6 ? "Ban Phase 1" : i < 12 ? "Pick Phase 1" : i < 16 ? "Ban Phase 2" : "Pick Phase 2"
+        };
+    });
+
+    function freshSlots() {
+        return {
+            blueBans: [null, null, null, null, null], redBans: [null, null, null, null, null],
+            bluePicks: [null, null, null, null, null], redPicks: [null, null, null, null, null]
+        };
+    }
+
+    function defaultState() {
+        return {
+            blueName: "Our Team", redName: "Opponent", coachSide: "blue", format: 3, fearless: true,
+            game: 1, scoreBlue: 0, scoreRed: 0, history: [], fearlessLocked: [],
+            slots: freshSlots(), turn: 0, opponentId: "sample-a", checklist: {}
+        };
+    }
+
+    let state = defaultState();
+    let roleFilter = "All";
+    let lastWinCondition = "";
+
+    const $ = function (id) {
+        return document.getElementById(id);
+    };
+
+    function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+            return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c];
+        });
+    }
+
+    function opponent() {
+        return OPPONENTS.find(function (o) {
+            return o.id === state.opponentId;
+        }) || OPPONENTS[0];
+    }
+
+    function teamName(t) {
+        return t === "blue" ? state.blueName : state.redName;
+    }
+
+    function other(t) {
+        return t === "blue" ? "red" : "blue";
+    }
+
+    function slotKey(team, type) {
+        return team + (type === "ban" ? "Bans" : "Picks");
+    }
+
+    function picksOf(team) {
+        return state.slots[slotKey(team, "pick")].filter(Boolean);
+    }
+
+    function bansOf(team) {
+        return state.slots[slotKey(team, "ban")].filter(Boolean);
+    }
+
+    function usedSet() {
+        const s = new Set();
+        ["blueBans", "redBans", "bluePicks", "redPicks"].forEach(function (k) {
+            state.slots[k].forEach(function (n) {
+                if (n) s.add(n);
+            });
+        });
+        if (state.fearless) state.fearlessLocked.forEach(function (n) {
+            s.add(n);
+        });
+        return s;
+    }
+
+    function unavailableReason(name) {
+        if (bansOf("blue").includes(name) || bansOf("red").includes(name)) return "banned";
+        if (picksOf("blue").includes(name) || picksOf("red").includes(name)) return "picked";
+        if (state.fearless && state.fearlessLocked.includes(name)) return "fearless-locked";
+        return null;
+    }
+
+    function setStatus(msg) {
+        $("status").textContent = msg || "";
+    }
+
+    function save(silent) {
+        try {
+            localStorage.setItem("draftsky-v1", JSON.stringify(state));
+            if (!silent) setStatus("Saved to this browser at " + new Date().toLocaleTimeString() + ".");
+        } catch (e) {
+            if (!silent) setStatus("Save failed: " + e.message);
+        }
+    }
+
+    /* ================= DRAFT ACTIONS ================= */
+    function assignChampion(name) {
+        if (state.turn >= SEQ.length) {
+            setStatus("Draft is complete. Record the game result or reset.");
+            return;
+        }
+        const why = unavailableReason(name);
+        if (why) {
+            setStatus(name + " is unavailable (" + why + ").");
+            return;
+        }
+        const step = SEQ[state.turn], key = slotKey(step.team, step.type);
+        const idx = state.slots[key].indexOf(null);
+        if (idx < 0) {
+            setStatus("No open " + step.type + " slot for " + teamName(step.team) + ".");
+            return;
+        }
+        state.slots[key][idx] = name;
+        state.turn++;
+        setStatus(teamName(step.team) + " " + (step.type === "ban" ? "banned" : "picked") + " " + name + ".");
+        save(true);
+        renderAll();
+    }
+
+    function undo() {
+        if (state.turn <= 0) {
+            setStatus("Nothing to undo.");
+            return;
+        }
+        state.turn--;
+        const step = SEQ[state.turn], key = slotKey(step.team, step.type);
+        const arr = state.slots[key];
+        for (let i = arr.length - 1; i >= 0; i--) {
+            if (arr[i]) {
+                setStatus("Undid " + step.type + " of " + arr[i] + ".");
+                arr[i] = null;
+                break;
+            }
+        }
+        save(true);
+        renderAll();
+    }
+
+    function recordGame(winner) {
+        const bp = picksOf("blue"), rp = picksOf("red");
+        if (bp.length < 5 || rp.length < 5) {
+            if (!confirm("Draft is not complete (" + bp.length + "/5 vs " + rp.length + "/5 picks). Record anyway?")) return;
+        }
+        state.history.push({
+            game: state.game, winner: winner, bluePicks: bp.slice(), redPicks: rp.slice(),
+            blueBans: bansOf("blue"), redBans: bansOf("red")
+        });
+        if (winner === "blue") state.scoreBlue++; else state.scoreRed++;
+        if (state.fearless) {
+            bp.concat(rp).forEach(function (n) {
+                if (!state.fearlessLocked.includes(n)) state.fearlessLocked.push(n);
+            });
+        }
+        const need = Math.ceil(state.format / 2);
+        const seriesOver = state.scoreBlue >= need || state.scoreRed >= need || state.game >= state.format;
+        state.slots = freshSlots();
+        state.turn = 0;
+        state.checklist = {};
+        if (seriesOver) {
+            setStatus("Series finished " + state.scoreBlue + "–" + state.scoreRed + ". Reset the series to start a new one.");
+        } else {
+            state.game++;
+            setStatus("Game recorded. Fearless pool locked: " + state.fearlessLocked.length + " champions. Game " + state.game + " draft is open.");
+        }
+        save(true);
+        renderAll();
+    }
+
+    function resetSeries() {
+        const keep = {
+            blueName: state.blueName, redName: state.redName, coachSide: state.coachSide,
+            format: state.format, fearless: state.fearless, opponentId: state.opponentId
+        };
+        state = Object.assign(defaultState(), keep);
+        setStatus("Series reset.");
+        save(true);
+        renderAll();
+    }
+
+    /* ================= RENDER: BOARD ================= */
+    function slotHtml(team, type) {
+        const key = slotKey(team, type);
+        const nextIdx = (state.turn < SEQ.length && SEQ[state.turn].team === team && SEQ[state.turn].type === type)
+            ? state.slots[key].indexOf(null) : -1;
+        return state.slots[key].map(function (n, i) {
+            const meta = n && type === "pick" && BY_NAME[n] ? BY_NAME[n].roles[0] + " · " + BY_NAME[n].dmg : (n ? "" : "empty");
+            return '<div class="slot ' + type + (n ? " filled" : "") + (i === nextIdx ? " next" : "") + '"><span>' +
+                esc(n || (type === "ban" ? "Ban " + (i + 1) : "Pick " + (i + 1))) + '</span><span class="meta">' + esc(meta) + "</span></div>";
+        }).join("");
+    }
+
+    function renderBoard() {
+        $("blueTitle").textContent = "🔵 " + state.blueName + " (Blue)" + (state.coachSide === "blue" ? " · us" : "");
+        $("redTitle").textContent = "🔴 " + state.redName + " (Red)" + (state.coachSide === "red" ? " · us" : "");
+        $("blueBoard").innerHTML = '<div class="slotgroup">Bans</div><div class="slots">' + slotHtml("blue", "ban") +
+            '</div><div class="slotgroup">Picks</div><div class="slots picks">' + slotHtml("blue", "pick") + "</div>";
+        $("redBoard").innerHTML = '<div class="slotgroup">Bans</div><div class="slots">' + slotHtml("red", "ban") +
+            '</div><div class="slotgroup">Picks</div><div class="slots picks">' + slotHtml("red", "pick") + "</div>";
+        if (state.turn < SEQ.length) {
+            const s = SEQ[state.turn];
+            $("turnLabel").textContent = s.phase + " · Step " + s.step + "/20 — " + teamName(s.team) + " to " + s.type;
+        } else $("turnLabel").textContent = "Draft complete — generate the macro plan below.";
+        $("progressFill").style.width = (state.turn / SEQ.length * 100) + "%";
+        $("seriesLabel").textContent = "Game " + state.game + " · " + state.blueName + " " + state.scoreBlue + " – " +
+            state.scoreRed + " " + state.redName + (state.fearless ? " · Fearless ON (" + state.fearlessLocked.length + " locked)" : " · Fearless OFF");
+        $("history").innerHTML = state.history.map(function (h) {
+            return "Game " + h.game + ": <b>" + esc(teamName(h.winner)) + "</b> won · Blue picks: " + esc(h.bluePicks.join(", ") || "—") +
+                " · Red picks: " + esc(h.redPicks.join(", ") || "—");
+        }).join("<br>");
+        $("undoBtn").disabled = state.turn <= 0;
+    }
+
+    /* ================= RENDER: POOL ================= */
+    function renderPool() {
+        const q = ($("search").value || "").toLowerCase();
+        $("roleFilters").innerHTML = ["All"].concat(ROLES).map(function (r) {
+            return '<button class="chip' + (roleFilter === r ? " active" : "") + '" data-role="' + r + '">' + r + "</button>";
+        }).join("");
+        Array.prototype.forEach.call($("roleFilters").querySelectorAll("button"), function (b) {
+            b.onclick = function () {
+                roleFilter = b.getAttribute("data-role");
+                renderPool();
+            };
+        });
+        const list = CHAMPS.filter(function (c) {
+            if (roleFilter !== "All" && !c.roles.includes(roleFilter)) return false;
+            return !q || c.name.toLowerCase().includes(q) || c.tags.join(" ").includes(q) || c.roles.join(" ").toLowerCase().includes(q);
+        });
+        $("pool").innerHTML = list.length ? list.map(function (c) {
+            const why = unavailableReason(c.name);
+            return '<button class="champ' + (why ? " unavailable" : "") + '" data-champ="' + esc(c.name) + '"' + (why ? " disabled" : "") + '>' +
+                "<b>" + esc(c.name) + "</b><span>" + esc(c.roles.join(" / ")) + " · " + c.dmg + " · early " + c.early + " late " + c.late + "</span>" +
+                "<span>" + esc(c.tags.join(" · ")) + "</span>" + (why ? '<span class="why">' + esc(why) + "</span>" : "") + "</button>";
+        }).join("") : '<p class="hint">No champions match that search.</p>';
+        Array.prototype.forEach.call($("pool").querySelectorAll("[data-champ]"), function (b) {
+            b.onclick = function () {
+                assignChampion(b.getAttribute("data-champ"));
+            };
+        });
+    }
+
+    /* ================= RECOMMENDATION ENGINE ================= */
+    function openRoles(team) {
+        const filled = new Set();
+        picksOf(team).forEach(function (n) {
+            const c = BY_NAME[n];
+            if (!c) return;
+            const r = c.roles.find(function (x) {
+                return !filled.has(x);
+            }) || c.roles[0];
+            filled.add(r);
+        });
+        return ROLES.filter(function (r) {
+            return !filled.has(r);
+        });
+    }
+
+    function tendencyMap() {
+        const m = {};
+        opponent().tendencies.forEach(function (t) {
+            m[t[0]] = {role: t[1], pick: t[2], ban: t[3], win: t[4]};
+        });
+        return m;
+    }
+
+    function banRecommendations() {
+        const used = usedSet(), tend = tendencyMap(), out = [];
+        CHAMPS.forEach(function (c) {
+            if (used.has(c.name)) return;
+            const t = tend[c.name];
+            if (!t) return;
+            let score = t.pick * 0.9 + (t.win - 50) * 1.6 + t.ban * 0.25;
+            const reasons = [];
+            reasons.push("Scouted opponent picks " + c.name + " in " + t.pick + "% of sampled games (" + t.role + ") and wins " + t.win + "% on it.");
+            if (t.win >= 58) reasons.push("It is a proven comfort/win-condition pick for them, not just a meta pick.");
+            if (t.ban >= 45) reasons.push("Other teams already ban it vs them " + t.ban + "% of the time — the league respects it.");
+            const ourTags = new Set();
+            picksOf(state.coachSide).forEach(function (n) {
+                (BY_NAME[n] ? BY_NAME[n].tags : []).forEach(function (x) {
+                    ourTags.add(x);
+                });
+            });
+            const answered = c.tags.filter(function (tag) {
+                return Object.keys(COUNTERS).some(function (k) {
+                    return ourTags.has(k) && COUNTERS[k].includes(tag);
+                });
+            });
+            if (answered.length && ourTags.size) {
+                score -= 6;
+                reasons.push("Note: our current comp already answers its " + answered.join("/") + " pattern, so this ban is lower priority.");
+            }
+            out.push({name: c.name, score: Math.round(score), reasons: reasons});
+        });
+        return out.sort(function (a, b) {
+            return b.score - a.score;
+        }).slice(0, 4);
+    }
+
+    function pickRecommendations() {
+        const used = usedSet(), tend = tendencyMap(), us = state.coachSide, them = other(us);
+        const need = openRoles(us), ourPicks = picksOf(us), theirPicks = picksOf(them);
+        const ourTags = new Set(), theirTags = new Set();
+        ourPicks.forEach(function (n) {
+            (BY_NAME[n] ? BY_NAME[n].tags : []).forEach(function (x) {
+                ourTags.add(x);
+            });
+        });
+        theirPicks.forEach(function (n) {
+            (BY_NAME[n] ? BY_NAME[n].tags : []).forEach(function (x) {
+                theirTags.add(x);
+            });
+        });
+        const dmgCount = {AD: 0, AP: 0};
+        ourPicks.forEach(function (n) {
+            if (BY_NAME[n]) dmgCount[BY_NAME[n].dmg]++;
+        });
+        const oppEarly = opponent().early;
+        const out = [];
+        CHAMPS.forEach(function (c) {
+            if (used.has(c.name)) return;
+            const fitsRole = c.roles.some(function (r) {
+                return need.includes(r);
+            });
+            if (need.length && !fitsRole) return;
+            let score = 20;
+            const reasons = [];
+            const role = c.roles.find(function (r) {
+                return need.includes(r);
+            }) || c.roles[0];
+            reasons.push("Fills our open " + role + " slot (" + c.dmg + " damage, early " + c.early + "/10, late " + c.late + "/10).");
+            c.tags.forEach(function (tag) {
+                (SYNERGY[tag] || []).forEach(function (s) {
+                    if (ourTags.has(s)) {
+                        score += 7;
+                        reasons.push("Synergy: its " + tag + " pairs with our existing " + s + " pieces.");
+                    }
+                });
+                (COUNTERS[tag] || []).forEach(function (s) {
+                    if (theirTags.has(s)) {
+                        score += 8;
+                        reasons.push("Counter: its " + tag + " directly answers their " + s + " plan.");
+                    }
+                });
+            });
+            if (ourPicks.length && dmgCount[c.dmg] === 0) {
+                score += 6;
+                reasons.push("Balances our damage profile — we currently have no " + c.dmg + " threat.");
+            }
+            if (ourPicks.length && dmgCount[c.dmg] >= 3) {
+                score -= 8;
+                reasons.push("Caution: would make us heavily " + c.dmg + "-skewed and easy to itemize against.");
+            }
+            const t = tend[c.name];
+            if (t) {
+                score += Math.round(t.pick * 0.35);
+                reasons.push("Deny value: scouted opponent picks it " + t.pick + "% of the time at " + t.win + "% wins.");
+            }
+            if (oppEarly >= 65 && c.early >= 8) {
+                score += 6;
+                reasons.push("Matches their early tempo (scouted early rating " + oppEarly + "/100) instead of conceding lanes.");
+            }
+            if (oppEarly <= 45 && c.late >= 9) {
+                score += 6;
+                reasons.push("Out-scales a passive opponent (scouted early rating " + oppEarly + "/100) if we survive lane.");
+            }
+            if (c.roles.length > 1) {
+                score += 3;
+                reasons.push("Flex pick (" + c.roles.join("/") + ") hides our final comp shape.");
+            }
+            out.push({name: c.name, score: score, reasons: reasons.slice(0, 4)});
+        });
+        return out.sort(function (a, b) {
+            return b.score - a.score;
+        }).slice(0, 4);
+    }
+
+    function recHtml(list, action) {
+        if (!list.length) return '<p class="hint">No suggestions right now (pool exhausted or draft complete).</p>';
+        return list.map(function (r) {
+            return '<div class="rec"><span class="score">' + r.score + '</span><b>' + esc(r.name) + "</b>" +
+                r.reasons.map(function (x) {
+                    return "<p>• " + esc(x) + "</p>";
+                }).join("") +
+                '<button data-apply="' + esc(r.name) + '">' + action + " " + esc(r.name) + "</button></div>";
+        }).join("");
+    }
+
+    function renderRecs() {
+        const turnTxt = state.turn < SEQ.length
+            ? "Current step: " + teamName(SEQ[state.turn].team) + " to " + SEQ[state.turn].type + ". Apply buttons assign to the current slot — check whose turn it is first."
+            : "Draft complete.";
+        $("banRecTitle").textContent = "Suggested bans (vs " + opponent().name.split("—")[0].trim() + ")";
+        $("pickRecTitle").textContent = "Suggested picks (for " + teamName(state.coachSide) + ")";
+        $("banRecs").innerHTML = '<p class="hint">' + esc(turnTxt) + "</p>" + recHtml(banRecommendations(), "Ban");
+        $("pickRecs").innerHTML = recHtml(pickRecommendations(), "Pick");
+        Array.prototype.forEach.call(document.querySelectorAll("[data-apply]"), function (b) {
+            b.onclick = function () {
+                assignChampion(b.getAttribute("data-apply"));
+            };
+        });
+    }
+
+    /* ================= RENDER: SCOUTING ================= */
+    function barRow(label, val, cls) {
+        return '<div class="bar-row"><span>' + esc(label) + '</span><div class="bar ' + (cls || "") +
+            '"><div style="width:' + Math.max(0, Math.min(100, val)) + '%"></div></div><b>' + val + "%</b></div>";
+    }
+
+    function renderScout() {
+        const o = opponent();
+        $("opponentSelect").innerHTML = OPPONENTS.map(function (x) {
+            return '<option value="' + x.id + '"' + (x.id === state.opponentId ? " selected" : "") + ">" + esc(x.name) + "</option>";
+        }).join("");
+        $("oppNote").textContent = o.note;
+        $("oppKpis").innerHTML =
+            "<div><b>" + o.bluePick + "%</b><span>Chooses blue</span></div>" +
+            "<div><b>" + o.blueWin + "%</b><span>Win rate blue</span></div>" +
+            "<div><b>" + o.redWin + "%</b><span>Win rate red</span></div>" +
+            "<div><b>" + o.early + "</b><span>Early rating /100</span></div>" +
+            "<div><b>" + o.late + "</b><span>Late rating /100</span></div>";
+        $("tempoChart").innerHTML =
+            barRow("Blue-side preference", o.bluePick) + barRow("Win rate on blue", o.blueWin) +
+            barRow("Win rate on red", o.redWin, "red") + barRow("Early-game strength", o.early, "amber") +
+            barRow("Late-game strength", o.late, "green");
+        $("objChart").innerHTML = Object.keys(o.objectives).map(function (k) {
+            return barRow(k, o.objectives[k], "green");
+        }).join("");
+        $("compChart").innerHTML = Object.keys(o.comp).map(function (k) {
+            return barRow(k, o.comp[k]);
+        }).join("");
+        $("oppNotes").innerHTML = o.notes.map(function (n) {
+            return "<li>" + esc(n) + "</li>";
+        }).join("");
+        const used = usedSet();
+        $("tendTable").querySelector("tbody").innerHTML = o.tendencies.slice()
+            .sort(function (a, b) {
+                return b[2] - a[2];
+            }).map(function (t) {
+                const read = used.has(t[0]) ? "Unavailable this game" : (t[4] >= 58 ? "Target ban" : t[2] >= 38 ? "High priority" : "Monitor");
+                return "<tr><td><b>" + esc(t[0]) + "</b></td><td>" + esc(t[1]) + "</td><td>" + t[2] + "%</td><td>" + t[3] + "%</td><td>" + t[4] + "%</td><td>" + read + "</td></tr>";
+            }).join("");
+    }
+
+    /* ================= MACRO PLAN ================= */
+    function compProfile(team) {
+        const ps = picksOf(team).map(function (n) {
+            return BY_NAME[n];
+        }).filter(Boolean);
+        const tags = {};
+        ps.forEach(function (c) {
+            c.tags.forEach(function (t) {
+                tags[t] = (tags[t] || 0) + 1;
+            });
+        });
+        const avg = function (k) {
+            return ps.length ? ps.reduce(function (a, c) {
+                return a + c[k];
+            }, 0) / ps.length : 0;
+        };
+        return {picks: ps, tags: tags, early: avg("early"), late: avg("late")};
+    }
+
+    function topTags(p, n) {
+        return Object.keys(p.tags).sort(function (a, b) {
+            return p.tags[b] - p.tags[a];
+        }).slice(0, n);
+    }
+
+    function generateMacro() {
+        const us = state.coachSide, them = other(us), ours = compProfile(us), theirs = compProfile(them),
+            o = opponent();
+        const out = $("macroOut");
+        if (ours.picks.length < 2) {
+            out.innerHTML = '<p class="hint">Draft at least 2 of our champions first — the plan is built from the actual composition.</p>';
+            $("macroMeta").textContent = "";
+            return;
+        }
+        const earlyEdge = ours.early - theirs.early, lateEdge = ours.late - theirs.late;
+        let winCon;
+        if (earlyEdge >= 1 && lateEdge < 0) winCon = "Snowball early: our lanes/jungle spike first (" + ours.early.toFixed(1) + " vs " + theirs.early.toFixed(1) + " early power) but they out-scale us (" + theirs.late.toFixed(1) + " vs " + ours.late.toFixed(1) + " late). Convert lane leads into first dragon + Herald and close before ~30:00.";
+        else if (lateEdge >= 1 && earlyEdge < 0) winCon = "Scale and stall: concede early skirmishes, protect our late carries (" + ours.late.toFixed(1) + " late power vs " + theirs.late.toFixed(1) + "), trade objectives across the map, and fight front-to-back after two-item spikes.";
+        else if (ours.tags["split"]) winCon = "Split-push 1-3-1 / 4-1: our side-laner wins the 1v1, so drag their teamfight comp apart, take towers on the opposite side of every objective they start, and only group with a numbers or TP advantage.";
+        else if (ours.tags["poke"] || ours.tags["siege"]) winCon = "Poke and siege: chip them below 60% HP before every objective, never take a fair 5v5 at full health, and use waveclear to deny their engage windows.";
+        else if (ours.tags["pick"]) winCon = "Pick comp: play for vision traps in river/jungle corridors, kill one target before objectives spawn, then take the objective 5v4. Avoid straight 5v5s into their frontline.";
+        else winCon = "Teamfight around our " + (topTags(ours, 2).join(" + ") || "core") + " identity: group on objective timers, layer crowd control on their carry, and fight only with vision set 60–90 seconds early.";
+        lastWinCondition = winCon;
+        const laneRows = ROLES.map(function (role) {
+            const mine = ours.picks.find(function (c) {
+                return c.roles[0] === role;
+            }) || ours.picks.find(function (c) {
+                return c.roles.includes(role);
+            });
+            const foe = theirs.picks.find(function (c) {
+                return c.roles[0] === role;
+            }) || theirs.picks.find(function (c) {
+                return c.roles.includes(role);
+            });
+            let prio = "—", plan = "Awaiting picks.";
+            if (mine && foe) {
+                const d = mine.early - foe.early;
+                if (d >= 2) {
+                    prio = "HIGH — play through";
+                    plan = mine.name + " should win lane vs " + foe.name + "; jungle paths here first, dive on stacked wave.";
+                } else if (d <= -2) {
+                    prio = "LOW — absorb";
+                    plan = mine.name + " concedes prio vs " + foe.name + "; give CS, keep HP, call jungle only for counter-gank.";
+                } else {
+                    prio = "EVEN — skill matchup";
+                    plan = mine.name + " vs " + foe.name + " is decided by jungle proximity; ward deep and trade on cooldowns.";
+                }
+            } else if (mine) {
+                prio = "TBD";
+                plan = mine.name + " drafted; re-generate once their " + role + " is known.";
+            }
+            return "<tr><td><b>" + role + "</b></td><td>" + esc(mine ? mine.name : "—") + " vs " + esc(foe ? foe.name : "—") + "</td><td>" + prio + "</td><td>" + esc(plan) + "</td></tr>";
+        }).join("");
+        const firstDrag = o.objectives["First dragon"] >= 60
+            ? "They take first dragon " + o.objectives["First dragon"] + "% of sampled games — contest with bot prio or trade Herald/grubs + top plates, never drift in late."
+            : "They often concede first dragon (" + o.objectives["First dragon"] + "% first-take) — stack dragons toward soul point and force them to fight on our timer.";
+        const timers = [
+            ["0:00–1:30", "Invade/ward plan set; protect jungle entrances vs their level-1."],
+            ["3:30", "Scuttle + first-reset wards: river pixel and raptor entrance (their support roams here)."],
+            ["5:00", "First dragon + voidgrubs window. " + firstDrag],
+            ["8:00", "Second dragon / grub respawn: set vision 60s early, mid pushes first."],
+            ["14:00", "Herald + plate falloff: convert Herald into first tower or mid prio for dragon soul setup."],
+            ["20:00", "Baron spawns: sweep pit, side-laner opposite with TP ready."],
+            ["25:00+", "Soul/Baron decides: " + (lateEdge >= 0 ? "we scale better — take even fights; deny their desperation engage." : "they scale better — force fights before their next item spike.")],
+            ["35:00+", "Elder window: never face-check; one pick ends the game either way."]
+        ];
+        const checks = timers.map(function (t, i) {
+            const done = !!state.checklist[i];
+            return '<label class="check' + (done ? " done" : "") + '"><input type="checkbox" data-check="' + i + '"' + (done ? " checked" : "") +
+                '><span><span class="time">' + t[0] + "</span> — " + esc(t[1]) + "</span></label>";
+        }).join("");
+        out.innerHTML =
+            "<h3>Win condition (" + esc(teamName(us)) + " vs " + esc(teamName(them)) + ")</h3><p style='line-height:1.6'>" + esc(winCon) + "</p>" +
+            "<p class='hint'>Our identity: " + esc(topTags(ours, 4).join(", ") || "—") + " · Their identity: " + esc(topTags(theirs, 4).join(", ") || "—") +
+            " · Early " + ours.early.toFixed(1) + " vs " + theirs.early.toFixed(1) + " · Late " + ours.late.toFixed(1) + " vs " + theirs.late.toFixed(1) + "</p>" +
+            "<h3>Lane priorities</h3><div style='overflow:auto'><table><thead><tr><th>Lane</th><th>Matchup</th><th>Priority</th><th>Plan</th></tr></thead><tbody>" + laneRows + "</tbody></table></div>" +
+            "<h3>Objective timer checklist (tick during the game)</h3>" + checks +
+            "<h3>If we fall behind</h3><ul class='tight'>" +
+            "<li>Trade across the map: every objective they start, take tower/farm on the opposite side — never contest from a gold deficit without a pick first.</li>" +
+            "<li>Protect the highest late-power carry (" + esc((ours.picks.slice().sort(function (a, b) {
+                return b.late - a.late;
+            })[0] || {}).name || "—") + ") with all peel; their death ends stall potential.</li>" +
+            "<li>Scouted read: " + esc(o.notes[1] || o.notes[0] || "") + "</li></ul>";
+        $("macroMeta").textContent = "Generated " + new Date().toLocaleTimeString() + " · Game " + state.game + " · based on " + ours.picks.length + " of our picks, " + theirs.picks.length + " of theirs.";
+        Array.prototype.forEach.call(out.querySelectorAll("[data-check]"), function (cb) {
+            cb.onchange = function () {
+                state.checklist[cb.getAttribute("data-check")] = cb.checked;
+                save(true);
+                generateMacro();
+            };
+        });
+    }
+
+    /* ================= DRAFT INSIGHTS ================= */
+    function compStrength(team) {
+        const p = compProfile(team);
+        if (!p.picks.length) return null;
+        const dmg = {AD: 0, AP: 0};
+        p.picks.forEach(function (c) {
+            dmg[c.dmg]++;
+        });
+        const balance = (dmg.AD && dmg.AP) ? 0.4 : 0;
+        const diversity = Math.min(0.6, Object.keys(p.tags).length * 0.06);
+        return (p.early + p.late) / 2 + balance + diversity;
+    }
+
+    function renderInsights() {
+        const used = usedSet(), total = CHAMPS.length, left = total - used.size;
+        const locked = state.fearless ? state.fearlessLocked.length : 0;
+        const depth = ROLES.map(function (r) {
+            const n = CHAMPS.filter(function (c) {
+                return c.roles.includes(r) && !used.has(c.name);
+            }).length;
+            return r + " " + n;
+        }).join(" · ");
+        const sb = compStrength("blue"), sr = compStrength("red");
+        let strengthHtml;
+        if (sb === null || sr === null) {
+            strengthHtml = "<b>Draft strength (heuristic)</b><br>Pick for both teams to see the live read. It blends early/late power, damage balance and tag diversity — a coaching heuristic, not a win prediction.";
+        } else {
+            const pct = Math.max(5, Math.min(95, Math.round(50 + (sb - sr) * 7)));
+            strengthHtml = "<b>Draft strength (heuristic, not a prediction)</b>" +
+                '<div class="strength"><div style="width:' + pct + '%"></div></div>' +
+                esc(state.blueName) + " " + pct + "% · " + esc(state.redName) + " " + (100 - pct) +
+                "%<br>From early/late power, AD/AP balance and tag diversity of picks so far.";
+        }
+        const nextGames = Math.max(0, state.format - state.game);
+        const projected = state.fearless ? Math.max(0, left - nextGames * 10) : left;
+        $("insightBar").innerHTML =
+            "<div><b>Fearless pool</b><br>" + locked + " locked from earlier games · " + left + "/" + total +
+            " champions still available (" + Math.round(left / total * 100) + "%).<br>Role depth left: " + esc(depth) + ".</div>" +
+            "<div>" + strengthHtml + "</div>" +
+            "<div><b>Series outlook</b><br>Game " + state.game + " of Best-of-" + state.format +
+            ". If Fearless stays on, roughly " + projected + " champions remain by the final game — protect role depth, do not spend every comfort pick in Game 1.</div>";
+    }
+
+    function coachBrief() {
+        const o = opponent(), us = state.coachSide, them = other(us);
+        const lines = [
+            "DraftSky coach brief — Game " + state.game + " (Best-of-" + state.format + ")",
+            teamName(us) + " (us, " + us + ") vs " + teamName(them) + " (" + them + ")",
+            "Scouted opponent: " + o.name + " [SAMPLE / synthetic data]",
+            "",
+            "Our picks: " + (picksOf(us).join(", ") || "—"),
+            "Their picks: " + (picksOf(them).join(", ") || "—"),
+            "Our bans: " + (bansOf(us).join(", ") || "—"),
+            "Their bans: " + (bansOf(them).join(", ") || "—"),
+            "Fearless locked: " + (state.fearlessLocked.join(", ") || "none"),
+            "",
+            "Top suggested bans: " + banRecommendations().map(function (r) {
+                return r.name;
+            }).join(", "),
+            "Top suggested picks: " + pickRecommendations().map(function (r) {
+                return r.name;
+            }).join(", "),
+            "",
+            "Win condition: " + (lastWinCondition || "Generate the macro plan in DraftSky first."),
+            "",
+            "Coach notes (sample):"
+        ].concat(o.notes.map(function (n) {
+            return "- " + n;
+        })).concat([
+            "",
+            "Generated by DraftSky (offline, unofficial; sample scouting data, no Riot assets)."
+        ]);
+        return lines.join("\n");
+    }
+
+    /* ================= EXPORT / IMPORT ================= */
+    function exportJson() {
+        return JSON.stringify({
+            app: "DraftSky",
+            version: 1,
+            exportedAt: new Date().toISOString(),
+            state: state
+        }, null, 2);
+    }
+
+    function importJson(text) {
+        const data = JSON.parse(text);
+        const s = data && data.state ? data.state : data;
+        if (!s || !s.slots || !Array.isArray(s.history)) throw new Error("Not a DraftSky export (missing slots/history).");
+        state = Object.assign(defaultState(), s);
+        state.slots = Object.assign(freshSlots(), s.slots);
+        syncControls();
+        save(true);
+        renderAll();
+        setStatus("Imported draft/series state successfully.");
+    }
+
+    /* ================= WIRING ================= */
+    function syncControls() {
+        $("blueName").value = state.blueName;
+        $("redName").value = state.redName;
+        $("coachSide").value = state.coachSide;
+        $("format").value = String(state.format);
+        $("fearless").checked = !!state.fearless;
+    }
+
+    function renderAll() {
+        renderBoard();
+        renderInsights();
+        renderPool();
+        renderRecs();
+        renderScout();
+    }
+
+    function init() {
+        try {
+            const raw = localStorage.getItem("draftsky-v1");
+            if (raw) {
+                const s = JSON.parse(raw);
+                if (s && s.slots) state = Object.assign(defaultState(), s);
+            }
+        } catch (e) {/* corrupted save: start fresh */
+        }
+        syncControls();
+        renderAll();
+        generateMacro();
+        $("blueName").oninput = function () {
+            state.blueName = this.value || "Blue";
+            save(true);
+            renderBoard();
+            renderRecs();
+        };
+        $("redName").oninput = function () {
+            state.redName = this.value || "Red";
+            save(true);
+            renderBoard();
+        };
+        $("coachSide").onchange = function () {
+            state.coachSide = this.value;
+            save(true);
+            renderAll();
+            generateMacro();
+        };
+        $("format").onchange = function () {
+            state.format = parseInt(this.value, 10);
+            save(true);
+            renderBoard();
+        };
+        $("fearless").onchange = function () {
+            state.fearless = this.checked;
+            save(true);
+            renderAll();
+            setStatus("Fearless Draft " + (state.fearless ? "ON — " + state.fearlessLocked.length + " champions locked from earlier games." : "OFF."));
+        };
+        $("search").oninput = renderPool;
+        $("opponentSelect").onchange = function () {
+            state.opponentId = this.value;
+            save(true);
+            renderScout();
+            renderRecs();
+            generateMacro();
+        };
+        $("undoBtn").onclick = undo;
+        $("resetGameBtn").onclick = function () {
+            state.slots = freshSlots();
+            state.turn = 0;
+            state.checklist = {};
+            setStatus("Current game draft reset (series score and Fearless locks kept).");
+            save(true);
+            renderAll();
+            generateMacro();
+        };
+        $("blueWinBtn").onclick = function () {
+            recordGame("blue");
+            generateMacro();
+        };
+        $("redWinBtn").onclick = function () {
+            recordGame("red");
+            generateMacro();
+        };
+        $("resetSeriesBtn").onclick = function () {
+            if (confirm("Reset the whole series (score, history, Fearless locks)?")) {
+                resetSeries();
+                generateMacro();
+            }
+        };
+        $("macroBtn").onclick = generateMacro;
+        $("briefBtn").onclick = function () {
+            generateMacro();
+            const blob = new Blob([coachBrief()], {type: "text/plain"});
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "draftsky-coach-brief-game" + state.game + ".txt";
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () {
+                URL.revokeObjectURL(a.href);
+                a.remove();
+            }, 400);
+            setStatus("Coach brief downloaded.");
+        };
+        $("saveBtn").onclick = function () {
+            save(false);
+        };
+        $("loadBtn").onclick = function () {
+            try {
+                const raw = localStorage.getItem("draftsky-v1");
+                if (!raw) {
+                    setStatus("No saved state found in this browser.");
+                    return;
+                }
+                state = Object.assign(defaultState(), JSON.parse(raw));
+                syncControls();
+                renderAll();
+                generateMacro();
+                setStatus("Reloaded saved state.");
+            } catch (e) {
+                setStatus("Load failed: " + e.message);
+            }
+        };
+        $("clearBtn").onclick = function () {
+            localStorage.removeItem("draftsky-v1");
+            setStatus("Saved data cleared. Current board is untouched until the next change auto-saves.");
+        };
+        $("exportBtn").onclick = function () {
+            const blob = new Blob([exportJson()], {type: "application/json"});
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "draftsky-game" + state.game + "-series.json";
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(function () {
+                URL.revokeObjectURL(a.href);
+                a.remove();
+            }, 400);
+            setStatus("Exported JSON file.");
+        };
+        $("exportTextBtn").onclick = function () {
+            $("jsonBox").value = exportJson();
+        };
+        $("importTextBtn").onclick = function () {
+            try {
+                importJson($("jsonBox").value);
+                generateMacro();
+            } catch (e) {
+                setStatus("Import failed: " + e.message);
+            }
+        };
+        $("importFile").onchange = function () {
+            const f = this.files && this.files[0];
+            if (!f) return;
+            const r = new FileReader();
+            r.onload = function () {
+                try {
+                    importJson(String(r.result));
+                    generateMacro();
+                } catch (e) {
+                    setStatus("Import failed: " + e.message);
+                }
+            };
+            r.readAsText(f);
+            this.value = "";
+        };
+        /* Keep recommendations + macro fresh after every pool click. */
+        document.addEventListener("click", function (e) {
+            if (e.target.closest && e.target.closest("[data-champ],[data-apply]")) setTimeout(generateMacro, 0);
+        });
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>

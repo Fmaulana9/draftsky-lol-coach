@@ -1,0 +1,4 @@
+video-raw/
+*.mp4
+node_modules/
+.idea/workspace.xml
