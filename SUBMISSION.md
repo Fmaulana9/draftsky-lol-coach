@@ -1,67 +1,50 @@
 # SUBMISSION checklist — Cloud9 x JetBrains "Sky's The Limit"
 
 Category 2: League of Legends Macro Scouting & Draft Management
-**Deadline: 13 Jan 2027, 02:00 WIB** (re-verify on the official page before submitting;
-also confirm the edit window and results date there).
+**Deadline: 12 Jan 2027, 11:00 am Pacific Time = 13 Jan 2027, 02:00 WIB**
+(verified on https://cloud9.devpost.com/rules, 20 Dec 2026).
+Judging 27 Jan–3 Feb 2027; winners on/around 8 Feb 2027.
+Drafts can be saved/edited on Devpost before the deadline; no changes after.
 
-> Status (19 Dec 2026): app built/tested, registered solo on Devpost 17 Dec,
-> JetBrains All Products Pack + AI Ultimate redeemed 19 Dec (active to
-> 19 Feb 2027, no card). Remaining: hosted demo, repo, screenshots, video,
-> verify official requirements, submit before 13 Jan 2027 02:00 WIB.
+> Status (20 Dec 2026): SUBMIT-READY except browser steps.
+> - Hosted demo LIVE: https://fmaulana9.github.io/draftsky-lol-coach/
+>   (GitHub Pages, build status "built", page fetched and verified)
+> - Public repo: https://github.com/Fmaulana9/draftsky-lol-coach (MIT LICENSE,
+>   METHODOLOGY.md, AI_SHOWCASE.md, screenshots/, .idea/ from WebStorm)
+> - JetBrains: All Products Pack + AI Ultimate redeemed 19 Dec (to 19 Feb 2027);
+>   WebStorm 2026.3.2 inspections + formatter run 20 Dec, findings fixed,
+>   re-inspected — record in AI_SHOWCASE.md
+> - Screenshots: screenshots/1..5 (draft board, recommendations, scouting,
+>   macro plan, Fearless Game 2)
+> - Demo video: draftsky-demo.mp4 locally (81 s, captioned live interaction,
+>   1280x720) — needs PUBLIC YouTube upload (browser step)
+> - Copy-paste pack: DEVPOST_PACK.md (all fields, description, methodology,
+>   tooling explanation, video metadata, submit-day checklist)
+> - Registered solo on Devpost 17 Dec. NOT yet submitted.
 
-## Before submitting — verify on the official hackathon page
+## Official requirements (verified 20 Dec 2026)
 
-- [ ] Deadline + timezone confirmed (13 Jan 2027 02:00 WIB) and edit window noted
-- [ ] Category 2 exact name/requirements re-read; deliverables match this build
-- [ ] JetBrains tool-usage requirement: what proof is asked (codes, screenshots,
-      description section?) — fill the README placeholder with real usage
-- [ ] Video rules: max length (<3 min assumed), public vs unlisted, voice rules
-- [ ] Eligibility (Indonesia, solo) and any KYC-only-for-winners terms
-- [ ] Required fields list from the actual form (see below) — forms without
-      draft-save must be completed in one sitting, so prepare everything first
+- [x] Deadline + timezone confirmed; edit window = until deadline
+- [x] Category 2 exact name/requirements re-read; build matches (Fearless
+      draft organizer + macro scouting; GRID data optional, not used —
+      synthetic sample data labelled in UI)
+- [x] JetBrains tool genuinely used (WebStorm inspections/formatter) and
+      explained in README + DEVPOST_PACK + AI_SHOWCASE
+- [x] Video rules: < 3 min, public on YouTube, show project functioning,
+      no third-party trademarks/music (81 s captioned capture, no music)
+- [x] Eligibility: Indonesia not excluded (excluded: Brazil, Quebec, Russia,
+      Crimea, Cuba, Iran, North Korea, sanctioned countries); solo allowed;
+      winner affidavit/tax forms only if winning (W-8BEN for non-US)
+- [x] Public repo + open-source license file at root (MIT)
+- [x] Working demo link (website) + methodology write-up + tooling explanation
+- [ ] Bonus prize URL: AI_SHOWCASE.md in repo (paste into form)
 
-## Devpost fields to prepare
+## Remaining browser steps (parent / user hand)
 
-- [ ] Project title: **DraftSky — Macro Scouting & Draft Manager**
-- [ ] Tagline (from README submission draft)
-- [ ] Category/track selection: Category 2 (LoL Macro Scouting & Draft Management)
-- [ ] Description: paste from README "Submission description draft"
-      (What it does / How we built it / Challenges / What's next)
-- [ ] JetBrains tool usage section — completed from README placeholder
-- [ ] "Built with" tags: HTML, CSS, JavaScript (vanilla, no dependencies)
-- [ ] Try-it-out / demo link: hosted copy of `index.html` (single static file —
-      any static host works; decide host before submit day)
-- [ ] Repository link (if asked): public repo containing `index.html`,
-      `README.md`, `SUBMISSION.md`
-- [ ] Screenshots: draft board mid-draft, scouting panel, recommendations with
-      reasons, macro plan checklist, Fearless-locked pool in Game 2
-- [ ] Video link (<3 min, outline below)
-- [ ] Team members / solo declaration
-- [ ] Contact fields exactly as the form names them (primary + backup) —
-      never invent a contact; use only user-supplied details
-- [ ] Sample-data disclosure kept in description (synthetic scouting data,
-      no Riot assets, names as text only)
-
-## Video outline (< 3:00)
-
-| Time | Beat |
-|---|---|
-| 0:00–0:15 | Hook: "Coaches juggle draft sheets, scouting docs and timers. DraftSky puts all three on one offline page." Show full board. |
-| 0:15–0:45 | Scouting: pick Sample Opponent A — tendencies table, side/tempo/comp charts, coach notes. Say clearly: sample data. |
-| 0:45–1:30 | Draft: follow highlighted slots; use a recommended ban and pick, read the plain-English reasons aloud. |
-| 1:30–2:10 | Macro plan: generate — win condition, lane priorities, tick objective checklist items. |
-| 2:10–2:35 | Fearless: record Game 1 result → Game 2 opens with Game 1 picks locked; series score/history visible. |
-| 2:35–2:55 | Export JSON → reset → import back. Close: single file, offline, no accounts. |
-
-Recording tips: 1080p browser window, zoom ~110%, pre-plan the exact clicks,
-record voiceover separately if the rules require own voice, keep under 3:00
-with margin.
-
-## Final checks on submit day
-
-- [ ] Open the hosted demo in a fresh browser/profile; run the 60-second demo
-      script from README end-to-end (draft → macro → record game → export/import)
-- [ ] Confirm no external requests (DevTools Network tab: only the page itself)
-- [ ] Video plays, is under the limit, and visibility matches the rules
-- [ ] All form fields filled; submit; screenshot the confirmation state
-- [ ] Note edit deadline + results date from the confirmation page
+- [ ] Upload draftsky-demo.mp4 to YouTube PUBLIC with DEVPOST_PACK metadata;
+      paste URL into Devpost form (and DEVPOST_PACK.md)
+- [ ] Devpost: create/open project, fill fields from DEVPOST_PACK.md,
+      upload 5 screenshots in order, select Category 2
+- [ ] Open hosted demo in fresh browser profile; run README 60-second script
+- [ ] Submit before 13 Jan 2027 02:00 WIB (aim 11–12 Jan); screenshot
+      confirmation state
